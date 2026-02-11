@@ -1,0 +1,56 @@
+# LightningDiT-B/2 flow matching on CIFAR-10
+# Model: Base, patch_size=2. Objective: velocity (x-pred v-loss). Sampling: Euler/Heun.
+
+data:
+  dataset: cifar10
+  # Use "." for project root (look for cifar-10-batches-py there); or set to a path containing that folder
+  data_root: .
+  image_size: 32
+  in_channels: 3
+  num_classes: 10
+  num_workers: 4
+
+model:
+  model_type: LightningDiT-B/2
+  patch_size: 2
+  class_dropout_prob: 0.1   # classifier-free guidance
+  use_qknorm: false
+  use_swiglu: true
+  use_rope: false
+  use_rmsnorm: true
+  wo_shift: false
+  use_checkpoint: true   # saves memory (MPS/CUDA); slightly slower
+
+train:
+  output_dir: output
+  exp_name: cifar_lightningdit_b2
+  # Reduce to 32 or 16 if MPS/CUDA OOM (e.g. Apple Silicon)
+  global_batch_size: 32
+  max_steps: 10000
+  log_every: 100
+  ckpt_every: 1000
+  sample_every: 2500
+  num_sample_rows: 4
+  resume: false
+  use_wandb: true
+  wandb_project: flowmatch-cifar
+
+optimizer:
+  lr: 0.0002
+  beta2: 0.95
+  weight_decay: 0
+  max_grad_norm: 1.0
+
+transport:
+  path_type: Linear
+  prediction: velocity
+  loss_weight: null
+  train_eps: 0
+  sample_eps: 0
+  use_cosine_loss: false
+  use_lognorm: false
+
+sample:
+  sampling_method: euler   # or heun
+  num_sampling_steps: 50
+  cfg_scale: 1.5
